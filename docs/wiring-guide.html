@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traktor shield wiring</title>
+<meta name="claude:search" content="A wiring guide for an Arduino Uno lighting and horn shield for a ride-on tractor. It shows a harness-style diagram of the four screw terminals with the battery, fuse, horn, motor output, push buttons and four LED lamps, followed by pin tables, safety rules, button behaviour, board revision differences and a first power-up checklist. Similar to a vehicle wiring diagram or a workshop manual page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a workshop manual page, calm and exact
+   IDEA the wiring diagram printed inside a vehicle's service manual: harness lines in wire colours, terminals numbered
+   PICTURE the shield seen from above with every wire leaving its terminal toward battery, loads, buttons and lamps
+   COLOUR white sheet, black ink, wire colours as the working palette (red +, black GND, blue outputs, amber inputs, orange/slate lamps)
+   TYPE Barlow Condensed for headings and terminal labels, Barlow for text
+   LAYOUT title and key facts across the top, the diagram full width beneath, then pin tables in two columns, rules, checklists */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#16181a,#e8eaec);--mute:light-dark(#5a6066,#9aa1a8);--rule:light-dark(#d9dde1,#2c3136);--pcb:light-dark(#eef3ee,#1b231d);--pcbedge:light-dark(#9fb5a3,#3d5443);--pos:light-dark(#d1231b,#ff5d52);--out:light-dark(#1f5fc4,#6fa6ff);--inp:light-dark(#b87400,#ffbf4d);--ledp:light-dark(#e0561b,#ff8a52);--ledn:light-dark(#56636e,#9aa8b4);--warn:light-dark(#fff1ee,#2a1715);--panel:light-dark(#f4f6f8,#1a1d20)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(34px,5vw,50px);text-wrap:balance}
+h2{font-size:30px;margin-bottom:14px}
+h3{font-size:22px;margin-bottom:8px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:17px;margin-top:12px;max-width:68ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:0;margin-top:22px;border-top:2px solid var(--ink)}
+.facts div{padding:10px 14px 4px 0}
+.facts b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:26px;line-height:1.1}
+.facts span{color:var(--mute);font-size:14px}
+.fig{margin:0}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.fig svg{display:block;width:100%;min-width:760px;height:auto;color:var(--ink)}
+.fig svg text{font-family:Barlow,sans-serif;font-size:13px;fill:currentColor}
+.fig svg .lbl{font-family:"Barlow Condensed",sans-serif;font-size:16px;font-weight:700}
+.fig svg .sm{font-size:12px;fill:var(--mute)}
+figcaption{color:var(--mute);font-size:14px;margin-top:10px;max-width:90ch}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:10px;font-size:14px}
+.key span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.key i{display:inline-block;width:26px;height:4px;border-radius:2px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;border-bottom:2px solid var(--ink);padding:6px 8px 6px 0}
+td{border-bottom:1px solid var(--rule);padding:8px 8px 8px 0;vertical-align:top}
+td:first-child{white-space:nowrap;font-family:"Barlow Condensed",sans-serif;font-size:18px;font-weight:700;width:3.2em}
+.w{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.sec{border-top:1px solid var(--rule)}
+.rules{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20em),1fr));gap:14px}
+.rules li{background:var(--warn);border-left:4px solid var(--pos);padding:12px 14px}
+.rules b{display:block;margin-bottom:2px}
+ol.steps{margin:0;padding-left:1.4em;max-width:75ch}
+ol.steps li{margin-bottom:10px;padding-left:4px}
+.note{color:var(--mute);font-size:14px}
+code{font-family:ui-monospace,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start;width:auto}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font:600 13px Barlow,sans-serif;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+  <h1>Traktor shield wiring</h1>
+  <p class="lead">Four screw terminals carry everything. Battery and the two switched loads go on CN1, the push buttons on CN2, and each lamp sits between CN4 (+) and CN3 (−). Every button switches to ground, and pin 1 is always the left-most screw when the Arduino's digital header points away from you.</p>
+  <div class="facts">
+    <div><b>12 V</b><span>battery, fused at the battery</span></div>
+    <div><b>Pin 1 left</b><span>on all four terminals, top view</span></div>
+    <div><b>Buttons → GND</b><span>momentary, normally open</span></div>
+    <div><b>500 mA</b><span>constant current per lamp channel</span></div>
+  </div>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<figure class="fig">
+<div class="scroll">
+<svg viewBox="0 0 1000 600" role="img" aria-label="Wiring diagram: battery through a fuse to CN1 pin 1 and to the plus side of horn and motor; battery minus to CN1 pin 2; horn minus to CN1 pin 3; motor minus to CN1 pin 4; four push buttons from CN2 pins 1 to 4 to ground; four lamps between CN4 and CN3 pins of the same number.">
+  <!-- board -->
+  <rect x="300" y="180" width="400" height="290" rx="12" fill="var(--pcb)" stroke="var(--pcbedge)" stroke-width="2"/>
+  <text x="500" y="298" text-anchor="middle" class="sm">Arduino digital header (D0–D13) along the top edge</text>
+  <text x="500" y="322" text-anchor="middle" class="lbl" style="font-size:22px">Traktor shield</text>
+  <text x="500" y="344" text-anchor="middle" class="sm">top view, mounted on the Arduino Uno</text>
+  <circle cx="500" cy="424" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="494" y1="430" x2="506" y2="418" stroke="currentColor" stroke-width="1.5"/>
+  <text x="500" y="452" text-anchor="middle" class="sm">R25</text><text x="500" y="465" text-anchor="middle" class="sm">volume</text>
+
+  <!-- terminal blocks -->
+  <g id="blocks" fill="var(--bg)" stroke="currentColor" stroke-width="1.5">
+    <rect x="325" y="204" width="148" height="30" rx="4"/><rect x="527" y="204" width="148" height="30" rx="4"/>
+    <rect x="325" y="416" width="148" height="30" rx="4"/><rect x="527" y="416" width="148" height="30" rx="4"/>
+  </g>
+  <g fill="var(--bg)" stroke="currentColor" stroke-width="1.5">
+    <circle cx="345" cy="219" r="8"/><circle cx="381" cy="219" r="8"/><circle cx="417" cy="219" r="8"/><circle cx="453" cy="219" r="8"/>
+    <circle cx="547" cy="219" r="8"/><circle cx="583" cy="219" r="8"/><circle cx="619" cy="219" r="8"/><circle cx="655" cy="219" r="8"/>
+    <circle cx="345" cy="431" r="8"/><circle cx="381" cy="431" r="8"/><circle cx="417" cy="431" r="8"/><circle cx="453" cy="431" r="8"/>
+    <circle cx="547" cy="431" r="8"/><circle cx="583" cy="431" r="8"/><circle cx="619" cy="431" r="8"/><circle cx="655" cy="431" r="8"/>
+  </g>
+  <g class="sm" text-anchor="middle">
+    <text x="345" y="250">1</text><text x="381" y="250">2</text><text x="417" y="250">3</text><text x="453" y="250">4</text>
+    <text x="547" y="250">1</text><text x="583" y="250">2</text><text x="619" y="250">3</text><text x="655" y="250">4</text>
+    <text x="345" y="408">1</text><text x="381" y="408">2</text><text x="417" y="408">3</text><text x="453" y="408">4</text>
+    <text x="547" y="408">1</text><text x="583" y="408">2</text><text x="619" y="408">3</text><text x="655" y="408">4</text>
+  </g>
+  <text x="399" y="272" text-anchor="middle" class="lbl">CN1 power</text>
+  <text x="601" y="272" text-anchor="middle" class="lbl">CN2 buttons</text>
+  <text x="399" y="392" text-anchor="middle" class="lbl">CN4 lamp +</text>
+  <text x="601" y="392" text-anchor="middle" class="lbl">CN3 lamp −</text>
+
+  <!-- battery, fuse, horn, motor -->
+  <rect x="40" y="70" width="130" height="42" rx="5" fill="var(--panel)" stroke="currentColor" stroke-width="1.5"/>
+  <text x="105" y="96" text-anchor="middle" class="lbl">Battery 12 V</text>
+  <text x="50" y="66" style="fill:var(--pos);font-weight:700">+</text><text x="154" y="128" style="font-weight:700">−</text>
+  <rect x="54" y="32" width="16" height="26" rx="3" fill="var(--bg)" stroke="var(--pos)" stroke-width="2"/>
+  <text x="78" y="50">Fuse</text>
+  <rect x="192" y="42" width="80" height="42" rx="5" fill="var(--panel)" stroke="currentColor" stroke-width="1.5"/>
+  <text x="232" y="68" text-anchor="middle" class="lbl">Horn</text>
+  <circle cx="352" cy="64" r="22" fill="var(--panel)" stroke="currentColor" stroke-width="1.5"/>
+  <text x="352" y="70" text-anchor="middle" class="lbl">M</text>
+  <text x="382" y="60">Motor /</text><text x="382" y="76">power out</text>
+
+  <g fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <!-- battery + rail (fused) -->
+    <path d="M62 70V58M62 32V20H352V42M212 20V42" stroke="var(--pos)"/>
+    <path d="M345 211V168H24V20H62" stroke="var(--pos)"/>
+    <!-- GND -->
+    <path d="M381 211V152H148V112" stroke="currentColor"/>
+    <!-- switched outputs -->
+    <path d="M417 211V138H252V84" stroke="var(--out)"/>
+    <path d="M453 211V124H352V86" stroke="var(--out)"/>
+    <!-- button inputs -->
+    <path d="M547 211V84H786M583 211V112H786M619 211V140H786M655 211V168H786" stroke="var(--inp)"/>
+    <!-- button commons to GND -->
+    <path d="M834 84H880M834 112H880M834 140H880M834 168H880M880 84V222" stroke="currentColor"/>
+  </g>
+  <g fill="currentColor"><circle cx="62" cy="20" r="4.5" style="fill:var(--pos)"/><circle cx="212" cy="20" r="4.5" style="fill:var(--pos)"/><circle cx="880" cy="112" r="4"/><circle cx="880" cy="140" r="4"/><circle cx="880" cy="168" r="4"/></g>
+  <path d="M862 222H898M868 229H892M874 236H886" stroke="currentColor" stroke-width="2.5"/>
+  <text x="880" y="256" text-anchor="middle" class="sm">GND: CN1 pin 2 or battery −</text>
+
+  <!-- push buttons -->
+  <g fill="var(--bg)" stroke="currentColor" stroke-width="1.8">
+    <circle cx="790" cy="84" r="4"/><circle cx="830" cy="84" r="4"/><circle cx="790" cy="112" r="4"/><circle cx="830" cy="112" r="4"/>
+    <circle cx="790" cy="140" r="4"/><circle cx="830" cy="140" r="4"/><circle cx="790" cy="168" r="4"/><circle cx="830" cy="168" r="4"/>
+  </g>
+  <g stroke="currentColor" stroke-width="2" fill="none">
+    <path d="M784 74H836M810 74V66M803 66H817"/><path d="M784 102H836M810 102V94M803 94H817"/>
+    <path d="M784 130H836M810 130V122M803 122H817"/><path d="M784 158H836M810 158V150M803 150H817"/>
+  </g>
+  <g text-anchor="end"><text x="776" y="78">Horn (hold)</text><text x="776" y="106">Indicator left</text><text x="776" y="134">Indicator right</text><text x="776" y="162">Lights</text></g>
+
+  <!-- lamps: CN4 + to LED, LED − to tag; CN3 to tag -->
+  <g fill="none" stroke-width="3" stroke-linecap="round">
+    <path d="M345 439V488M381 439V488M417 439V488M453 439V488" stroke="var(--ledp)"/>
+    <path d="M345 506V536M381 506V536M417 506V536M453 506V536" stroke="var(--ledn)"/>
+    <path d="M547 439V536M583 439V536M619 439V536M655 439V536" stroke="var(--ledn)"/>
+  </g>
+  <g fill="var(--ledp)" stroke="var(--ledp)" stroke-width="2">
+    <path d="M337 488H353L345 504Z"/><path d="M373 488H389L381 504Z"/><path d="M409 488H425L417 504Z"/><path d="M445 488H461L453 504Z"/>
+    <path d="M337 505H353M373 505H389M409 505H425M445 505H461"/>
+  </g>
+  <g text-anchor="middle" class="lbl" style="font-size:14px">
+    <text x="345" y="556">VL−</text><text x="381" y="556">VR−</text><text x="417" y="556">HL−</text><text x="453" y="556">HR−</text>
+    <text x="547" y="556">VL−</text><text x="583" y="556">VR−</text><text x="619" y="556">HL−</text><text x="655" y="556">HR−</text>
+  </g>
+  <text x="300" y="502" text-anchor="end" class="sm">LED lamps</text>
+  <text x="500" y="584" text-anchor="middle" class="sm">Same name = same wire. VL front left · VR front right · HL rear left · HR rear right</text>
+</svg>
+</div>
+<figcaption>Battery + feeds the board (CN1·1) and goes straight to the + side of horn and motor. The board only switches their − side to ground. Buttons pull CN2 pins to ground, and each lamp hangs between CN4 and CN3. Lamp − is not ground.</figcaption>
+<div class="key">
+  <span><i style="background:var(--pos)"></i>Battery + (after fuse)</span>
+  <span><i style="background:var(--ink)"></i>Ground</span>
+  <span><i style="background:var(--out)"></i>Switched − outputs</span>
+  <span><i style="background:var(--inp)"></i>Button inputs</span>
+  <span><i style="background:var(--ledp)"></i>Lamp +</span>
+  <span><i style="background:var(--ledn)"></i>Lamp −</span>
+</div>
+</figure>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+<h2>Terminal by terminal</h2>
+<div class="grid2">
+  <div>
+    <h3>CN1 · power and loads</h3>
+    <table class="stack"><thead><tr><th>Pin</th><th>Signal</th><th>Connect to</th></tr></thead><tbody>
+      <tr><td>1</td><td><span class="w" style="background:var(--pos)"></span>Battery +</td><td>Battery + through the fuse. Also feeds the Arduino via Vin.</td></tr>
+      <tr><td>2</td><td><span class="w" style="background:var(--ink)"></span>GND</td><td>Battery −. Join the button common here too.</td></tr>
+      <tr><td>3</td><td><span class="w" style="background:var(--out)"></span>Horn −</td><td>Horn − terminal. Horn + goes to fused battery +, not to the board.</td></tr>
+      <tr><td>4</td><td><span class="w" style="background:var(--out)"></span>Motor −</td><td>Motor (or other load) − terminal. Its + goes to fused battery +.</td></tr>
+    </tbody></table>
+  </div>
+  <div>
+    <h3>CN2 · buttons</h3>
+    <table class="stack"><thead><tr><th>Pin</th><th>Signal</th><th>Connect to</th></tr></thead><tbody>
+      <tr><td>1</td><td><span class="w" style="background:var(--inp)"></span>Horn button</td><td>Push button, other side to GND</td></tr>
+      <tr><td>2</td><td><span class="w" style="background:var(--inp)"></span>Indicator left</td><td>Push button, other side to GND</td></tr>
+      <tr><td>3</td><td><span class="w" style="background:var(--inp)"></span>Indicator right</td><td>Push button, other side to GND</td></tr>
+      <tr><td>4</td><td><span class="w" style="background:var(--inp)"></span>Lights</td><td>Push button, other side to GND</td></tr>
+    </tbody></table>
+    <p class="note" style="margin-top:8px">CN2 has no ground pin. Join one side of all four buttons and run that wire to CN1 pin 2 or to battery −.</p>
+  </div>
+  <div>
+    <h3>CN4 · lamp +</h3>
+    <table class="stack"><thead><tr><th>Pin</th><th>Lamp</th><th>Connect to</th></tr></thead><tbody>
+      <tr><td>1</td><td><span class="w" style="background:var(--ledp)"></span>VL front left</td><td>Lamp + (anode)</td></tr>
+      <tr><td>2</td><td><span class="w" style="background:var(--ledp)"></span>VR front right</td><td>Lamp + (anode)</td></tr>
+      <tr><td>3</td><td><span class="w" style="background:var(--ledp)"></span>HL rear left</td><td>Lamp + (anode)</td></tr>
+      <tr><td>4</td><td><span class="w" style="background:var(--ledp)"></span>HR rear right</td><td>Lamp + (anode)</td></tr>
+    </tbody></table>
+  </div>
+  <div>
+    <h3>CN3 · lamp −</h3>
+    <table class="stack"><thead><tr><th>Pin</th><th>Lamp</th><th>Connect to</th></tr></thead><tbody>
+      <tr><td>1</td><td><span class="w" style="background:var(--ledn)"></span>VL front left</td><td>Lamp − (cathode) of the same lamp</td></tr>
+      <tr><td>2</td><td><span class="w" style="background:var(--ledn)"></span>VR front right</td><td>Lamp − (cathode) of the same lamp</td></tr>
+      <tr><td>3</td><td><span class="w" style="background:var(--ledn)"></span>HL rear left</td><td>Lamp − (cathode) of the same lamp</td></tr>
+      <tr><td>4</td><td><span class="w" style="background:var(--ledn)"></span>HR rear right</td><td>Lamp − (cathode) of the same lamp</td></tr>
+    </tbody></table>
+  </div>
+</div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+<h2>Rules that keep the board alive</h2>
+<ul class="rules">
+  <li><b>Lamp − is not ground</b>Each lamp channel is a constant-current buck driver. Wire every lamp only between its CN4 and CN3 pin. Never connect a lamp − or a lamp housing to GND or to the chassis.</li>
+  <li><b>Lamps must suit 500 mA</b>Each channel pushes about 500 mA. Use LEDs or LED modules rated for that current, without their own resistor or driver. Keep the LED string voltage clearly below the battery voltage.</li>
+  <li><b>Buttons switch to ground only</b>Never put battery + on a CN2 pin. The new board survives it (1 kΩ + zener), the old board does not.</li>
+  <li><b>Horn and motor + go to the battery</b>Only their − side goes to the board. Heavy current then never flows through the shield's + path.</li>
+  <li><b>Fuse at the battery</b>Put one fuse in the battery + lead, as close to the battery as you can. Size it for motor plus horn plus about 2 A for lamps and logic.</li>
+  <li><b>Motor output is on at power-up</b>CN1 pin 4 switches on as soon as the Arduino runs. Whatever hangs there starts immediately, so lift the driven wheels for the first test.</li>
+</ul>
+</div></section>
+
+<section class="band sec"><div class="wrap grid2">
+<div>
+<h2>What the buttons do</h2>
+<table class="stack"><thead><tr><th>Button</th><th>Action</th><th>Result</th></tr></thead><tbody>
+  <tr><td>Horn</td><td>Hold</td><td>Horn sounds while held. Volume is set with R25 on the board.</td></tr>
+  <tr><td>Left</td><td>Press</td><td>Left indicators blink. Press again to stop.</td></tr>
+  <tr><td>Right</td><td>Press</td><td>Right indicators blink. Press again to stop.</td></tr>
+  <tr><td>Both</td><td>Press</td><td>Hazard lights. Press either one to stop.</td></tr>
+  <tr><td>Lights</td><td>Short</td><td>Lights on or off.</td></tr>
+  <tr><td>Lights</td><td>Hold 2 s</td><td>Front lights flash twice with two short honks.</td></tr>
+</tbody></table>
+<p class="note" style="margin-top:8px">Use momentary push buttons (normally open). Latching switches won't work, because the firmware reacts to each press.</p>
+</div>
+<div>
+<h2>Old board or new board</h2>
+<table class="stack"><thead><tr><th>Item</th><th>Old board</th><th>New board</th></tr></thead><tbody>
+  <tr><td>Flyback</td><td>Add a diode across horn and motor yourself (SS34 or 1N5819, stripe to the + wire)</td><td>Built in (D9, D10)</td></tr>
+  <tr><td>Polarity</td><td>Not protected: double-check before connecting</td><td>Protected (D11). The motor can still turn backwards if reversed.</td></tr>
+  <tr><td>Inputs</td><td>Ground only</td><td>Survive 12 V by mistake</td></tr>
+  <tr><td>Motor pin</td><td>D13: twitches briefly at power-up</td><td>D10: no twitch</td></tr>
+</tbody></table>
+<p class="note" style="margin-top:8px">The same firmware runs on both. It drives D10 and D13 together.</p>
+</div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+<h2>First power-up</h2>
+<ol class="steps">
+  <li>With no battery connected, check with a multimeter that battery + goes to CN1 pin 1 and battery − to CN1 pin 2.</li>
+  <li>Check that no lamp lead touches GND or the chassis, and that every lamp sits between a CN4 and a CN3 pin of the same number.</li>
+  <li>Plug in USB only. The Arduino's L LED should light: that is the motor output switching on.</li>
+  <li>Lift the driven wheels, then connect the fused battery. The motor output starts right away.</li>
+  <li>Test each button once: horn, left, right, both together, lights short, lights held 2 s.</li>
+  <li>Turn R25 to set the horn volume you want.</li>
+</ol>
+<p class="note">Pin numbers and signals come from the project's schematic and PCB. Pin 1 is the left screw of each terminal block, viewed from the top with the Arduino's digital header at the far edge.</p>
+</div></section>
+
+</body>
+</html>
