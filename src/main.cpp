@@ -7,7 +7,12 @@ constexpr uint8_t PIN_VL       = 4;   // Vorne Links
 constexpr uint8_t PIN_VR       = 7;   // Vorne Rechts
 constexpr uint8_t PIN_HL       = 8;   // Hinten Links
 constexpr uint8_t PIN_HR       = 12;  // Hinten Rechts
-constexpr uint8_t PIN_PWR_OUT  = 13;  // always on while MCU is powered
+// Power output (motor MOSFETs), always on while MCU is powered.
+// Driven on BOTH pins so one firmware runs on both PCB revisions:
+//   rev1 board: R15 on D13 (motor twitches during bootloader LED blink)
+//   rev2 board: R15 on D10 (D13 unconnected -> no twitch)
+constexpr uint8_t PIN_PWR_OUT      = 10;  // rev2
+constexpr uint8_t PIN_PWR_OUT_REV1 = 13;  // rev1
 
 // Inputs: active LOW (internal pull-up)
 constexpr uint8_t PIN_HUPE_IN  = 2;
@@ -30,7 +35,7 @@ static State fsmState  = State::NO_BLINK;
 static bool  lightsOn  = false;  // toggled by Licht independently of blink state
 
 // --- Blinker ---
-constexpr uint16_t BLINK_PERIOD_MS = 1000;
+constexpr uint16_t BLINK_PERIOD_MS = 333;   // half period -> ~90 flashes/min (ECE R6: 60..120)
 static bool        blinkPhase      = false;
 static uint32_t    lastBlinkTime   = 0;
 
@@ -89,6 +94,14 @@ static uint32_t lichtPressStart = 0;
 static bool     lichtLongFired  = false;
 
 // --- FSM transitions ---
+static void enterState(State s) {
+    if (s == fsmState) return;
+    fsmState = s;
+    // start every blink cycle with a full ON phase
+    blinkPhase    = true;
+    lastBlinkTime = millis();
+}
+
 static void updateFSM() {
     // Licht: short press (release < 2 s) → toggle lights; long press → flash+honk sequence
     if (btnLicht.justPressed) {
@@ -107,24 +120,24 @@ static void updateFSM() {
 
     switch (fsmState) {
         case State::NO_BLINK:
-            if      (btnBL.justPressed && btnBR.stable == LOW)     fsmState = State::HAZARD;
-            else if (btnBR.justPressed && btnBL.stable == LOW)     fsmState = State::HAZARD;
-            else if (btnBL.justPressed)                            fsmState = State::BLINK_LEFT;
-            else if (btnBR.justPressed)                            fsmState = State::BLINK_RIGHT;
+            if      (btnBL.justPressed && btnBR.stable == LOW)     enterState(State::HAZARD);
+            else if (btnBR.justPressed && btnBL.stable == LOW)     enterState(State::HAZARD);
+            else if (btnBL.justPressed)                            enterState(State::BLINK_LEFT);
+            else if (btnBR.justPressed)                            enterState(State::BLINK_RIGHT);
             break;
 
         case State::BLINK_LEFT:
-            if      (btnBL.justPressed)                            fsmState = State::NO_BLINK;
-            else if (btnBR.justPressed)                            fsmState = State::HAZARD;
+            if      (btnBL.justPressed)                            enterState(State::NO_BLINK);
+            else if (btnBR.justPressed)                            enterState(State::HAZARD);
             break;
 
         case State::BLINK_RIGHT:
-            if      (btnBR.justPressed)                            fsmState = State::NO_BLINK;
-            else if (btnBL.justPressed)                            fsmState = State::HAZARD;
+            if      (btnBR.justPressed)                            enterState(State::NO_BLINK);
+            else if (btnBL.justPressed)                            enterState(State::HAZARD);
             break;
 
         case State::HAZARD:
-            if (btnBL.justPressed || btnBR.justPressed)            fsmState = State::NO_BLINK;
+            if (btnBL.justPressed || btnBR.justPressed)            enterState(State::NO_BLINK);
             break;
     }
 }
@@ -174,8 +187,10 @@ void setup() {
     pinMode(PIN_VR,       OUTPUT);
     pinMode(PIN_HL,       OUTPUT);
     pinMode(PIN_HR,       OUTPUT);
-    pinMode(PIN_PWR_OUT,  OUTPUT);
-    digitalWrite(PIN_PWR_OUT, HIGH);
+    pinMode(PIN_PWR_OUT,      OUTPUT);
+    pinMode(PIN_PWR_OUT_REV1, OUTPUT);
+    digitalWrite(PIN_PWR_OUT,      HIGH);
+    digitalWrite(PIN_PWR_OUT_REV1, HIGH);
 
     pinMode(PIN_HUPE_IN,  INPUT_PULLUP);
     pinMode(PIN_BL,       INPUT_PULLUP);

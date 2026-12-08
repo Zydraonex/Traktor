@@ -1,0 +1,8 @@
+# KiCad local history / backups
+.history/
+*-backups/
+*.lck
+fp-info-cache
+
+# PlatformIO build output
+.pio/
