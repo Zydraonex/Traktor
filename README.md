@@ -89,3 +89,20 @@ Open [`docs/wiring-guide.html`](docs/wiring-guide.html) for the full diagram and
 4. J1–J4 (Arduino headers) have no LCSC part, so solder them yourself.
 
 To regenerate the production files after changing the PCB, use the KiCad Fabrication Toolkit plugin, or export Gerbers and drill files with `kicad-cli`.
+
+## License
+
+© 2026 Timo Klein
+
+| Part | License |
+|---|---|
+| Hardware (KiCad, Gerbers, production files), images, documentation | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), see [`LICENSE`](LICENSE) |
+| Firmware (`src/`, `include/`, `lib/`, `test/`, `platformio.ini`) | [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0), see [`LICENSE-FIRMWARE`](LICENSE-FIRMWARE) |
+
+You may build, modify and share this project, **but not use it commercially**. This includes selling boards, kits or finished assemblies. Whenever you share it, credit the author, for example:
+
+> Traktor by Timo Klein, CC BY-NC 4.0, with a link to this project
+
+Modified versions must be marked as modified. For commercial use, please ask the author.
+
+**Contact:** [info@etechnik-klein.de](mailto:info@etechnik-klein.de)
