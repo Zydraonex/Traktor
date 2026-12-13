@@ -2,6 +2,8 @@
 
 Lights, indicators and horn for a ride-on tractor, built as an Arduino Uno shield.
 
+![3D render of the Traktor shield](docs/images/traktor-3d-iso.png)
+
 The shield drives four LED lamps through constant-current drivers, sounds a horn with adjustable volume, and switches a motor output. Four push buttons control everything: horn, left and right indicators (both together for hazard lights), and lights.
 
 ## Features
@@ -23,6 +25,7 @@ The shield drives four LED lamps through constant-current drivers, sounds a horn
 | `Traktor.kicad_sch`, `Traktor.kicad_pcb` | KiCad 10 schematic and 4-layer PCB |
 | `production/` | Gerbers and drill files (zip), JLCPCB BOM and placement file |
 | `docs/wiring-guide.html` | Wiring guide with diagram. Open it in a browser. |
+| `docs/images/` | 3D renders of the PCB |
 
 ## Firmware
 
@@ -52,6 +55,10 @@ On Linux, Uno clones with a CH340 USB chip can be grabbed by the `brltty` servic
 The firmware drives both D10 and D13, so the same build runs on both board revisions. See `Pinout.md` for details.
 
 ## Hardware
+
+| Top | Bottom |
+|---|---|
+| ![PCB top side](docs/images/traktor-3d-top.png) | ![PCB bottom side](docs/images/traktor-3d-bottom.png) |
 
 ### Board revisions
 
@@ -89,6 +96,19 @@ Open [`docs/wiring-guide.html`](docs/wiring-guide.html) for the full diagram and
 4. J1–J4 (Arduino headers) have no LCSC part, so solder them yourself.
 
 To regenerate the production files after changing the PCB, use the KiCad Fabrication Toolkit plugin, or export Gerbers and drill files with `kicad-cli`.
+
+### 3D renders
+
+The images in `docs/images/` are rendered with `kicad-cli` (KiCad 10). The JLCPCB part models are referenced through `${KICAD10_3RD_PARTY}`, so point that variable at your 3rd-party folder:
+
+```sh
+R="kicad-cli pcb render --quality high --background opaque -w 1600 -h 1100 -D KICAD10_3RD_PARTY=$HOME/.local/share/kicad/10.0/3rdparty"
+$R --perspective --rotate '-40,0,30' --zoom 0.8 -o docs/images/traktor-3d-iso.png Traktor.kicad_pcb
+$R --side top    -o docs/images/traktor-3d-top.png    Traktor.kicad_pcb
+$R --side bottom -o docs/images/traktor-3d-bottom.png Traktor.kicad_pcb
+```
+
+With the Flatpak build of KiCad, use `flatpak run --command=kicad-cli --filesystem=home org.kicad.KiCad` in place of `kicad-cli`.
 
 ## License
 
